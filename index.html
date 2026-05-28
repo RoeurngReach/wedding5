@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងបញ្ជីភ្ញៀវមង្គលការ</title>
+    <!-- Google Fonts: Kantumruy Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Top Dashboard Layout */
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Left Panel - Form */
+        .left-panel {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .form-main-title {
+            color: #ff0000;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .custom-form {
+            border: 2px solid #4285f4;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .form-header {
+            background-color: #4285f4;
+            color: #ffff00;
+            text-align: center;
+            padding: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            border-bottom: 2px solid #4285f4;
+        }
+
+        .form-row {
+            display: flex;
+            border-bottom: 1px solid #a0c4ff;
+        }
+        .form-row:last-child {
+            border-bottom: none;
+        }
+
+        .form-label {
+            background-color: #d9e2f3;
+            color: #c00000;
+            width: 35%;
+            padding: 10px 15px;
+            font-weight: 700;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            border-right: 1px solid #a0c4ff;
+        }
+
+        .form-input-wrapper {
+            width: 65%;
+            background-color: #fff2cc;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 100%;
+            padding: 10px 15px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            color: #333;
+            outline: none;
+            font-weight: 600;
+        }
+
+        /* Right Panel - Actions & Summary */
+        .right-panel {
+            flex: 1;
+            min-width: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .couple-name {
+            background-color: #ffff00;
+            color: #ff0000;
+            text-align: center;
+            padding: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            width: 50%;
+        }
+
+        .action-summary-container {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+
+        /* Buttons Column */
+        .buttons-col {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 45%;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            background: linear-gradient(180deg, #a66cff 0%, #7b2cbf 100%);
+            border: 2px solid #fff;
+            border-radius: 30px;
+            padding: 12px 20px 12px 45px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            outline: none;
+        }
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.8);
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 20px;
+            background: white;
+            color: #7b2cbf;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-3d {
+            width: 100%;
+            border: 2px solid #fff;
+            border-radius: 30px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.1s;
+        }
+        .btn-3d:active {
+            transform: scale(0.98);
+        }
+
+        .btn-save {
+            background: linear-gradient(180deg, #d4a373 0%, #8b5a2b 100%);
+        }
+        .btn-update {
+            background: linear-gradient(180deg, #ff9f43 0%, #e67e22 100%);
+        }
+
+        .btn-icon {
+            background: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .btn-save .btn-icon { color: #8b5a2b; }
+        .btn-update .btn-icon { color: #e67e22; }
+
+        /* Summary Column */
+        .summary-col {
+            width: 55%;
+            border: 1px solid #999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sum-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            border-bottom: 1px solid #999;
+            padding: 10px;
+        }
+        .sum-box:last-child { border-bottom: none; }
+
+        .sum-total {
+            background-color: #c6e0b4;
+            color: #002060;
+        }
+        .sum-riel {
+            background-color: #ffff00;
+            color: #ff0000;
+        }
+        .sum-dollar {
+            background-color: #b4c6e7;
+            color: #ff0000;
+        }
+
+        /* Table Section */
+        .table-section {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .table-header-bar {
+            background: #f1f1f1;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .btn-excel {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+
+        th {
+            background-color: #4285f4;
+            color: white;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+
+        .action-links {
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .action-summary-container {
+                flex-direction: column;
+            }
+            .buttons-col, .summary-col {
+                width: 100%;
+            }
+            .couple-name {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Top Dashboard -->
+        <div class="dashboard">
+            
+            <!-- Left Panel: Form -->
+            <div class="left-panel">
+                <h2 class="form-main-title">តារាងបញ្ចូលទិន្នន័យ</h2>
+                
+                <div class="custom-form">
+                    <div class="form-header">ព័ត៌មានភ្ញៀវ</div>
+                    
+                    <input type="hidden" id="guestId">
+                    
+                    <div class="form-row">
+                        <div class="form-label">គោត្តនាម និងនាម</div>
+                        <div class="form-input-wrapper">
+                            <input type="text" id="name" class="form-input" placeholder="បញ្ចូលឈ្មោះ...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-label">ប្រាក់រៀល</div>
+                        <div class="form-input-wrapper">
+                            <input type="number" id="riel" class="form-input" placeholder="0" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-label">ប្រាក់ដុល្លារ</div>
+                        <div class="form-input-wrapper">
+                            <input type="number" id="dollar" class="form-input" placeholder="0" min="0" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-label">ផ្សេងៗ</div>
+                        <div class="form-input-wrapper">
+                            <input type="text" id="note" class="form-input" placeholder="កំណត់សម្គាល់...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Actions & Summary -->
+            <div class="right-panel">
+                <!-- បានប្តូរឈ្មោះនៅទីនេះ -->
+                <div class="couple-name">រឿង រាជ</div>
+                
+                <div class="action-summary-container">
+                    <!-- Buttons -->
+                    <div class="buttons-col">
+                        <div class="search-wrapper">
+                            <div class="search-icon"><i class="fa-solid fa-search"></i></div>
+                            <input type="text" id="searchInput" class="search-input" placeholder="ស្វែងរកតាមឈ្មោះ..." onkeyup="searchGuests()">
+                        </div>
+                        
+                        <button class="btn-3d btn-save" onclick="saveNew()">
+                            Save New <div class="btn-icon"><i class="fa-solid fa-arrow-down"></i></div>
+                        </button>
+                        
+                        <button class="btn-3d btn-update" onclick="updateExisting()">
+                            Updated <div class="btn-icon"><i class="fa-solid fa-arrow-right"></i></div>
+                        </button>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="summary-col">
+                        <div class="sum-box sum-total">
+                            ភ្ញៀវសរុប <span id="totalGuests" style="margin-left: 10px;">0</span>
+                        </div>
+                        <div class="sum-box sum-riel">
+                            <span id="totalRiel">0</span> ៛
+                        </div>
+                        <div class="sum-box sum-dollar">
+                            <span id="totalDollar">0</span> $
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Section: Data Table -->
+        <div class="table-section">
+            <div class="table-header-bar">
+                <h3 style="color: #333;"><i class="fa-solid fa-list"></i> បញ្ជីទិន្នន័យដែលបានបញ្ចូល</h3>
+                <button class="btn-excel" onclick="exportToExcel()">
+                    <i class="fa-solid fa-file-excel"></i> ទាញចេញជា Excel
+                </button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ល.រ</th>
+                            <th>គោត្តនាម និងនាម</th>
+                            <th>ប្រាក់រៀល (៛)</th>
+                            <th>ប្រាក់ដុល្លារ ($)</th>
+                            <th>ផ្សេងៗ</th>
+                            <th>សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data renders here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Data
+        let guests = JSON.parse(localStorage.getItem('weddingDataV2')) || [];
+
+        // DOM Elements
+        const idInput = document.getElementById('guestId');
+        const nameInput = document.getElementById('name');
+        const rielInput = document.getElementById('riel');
+        const dollarInput = document.getElementById('dollar');
+        const noteInput = document.getElementById('note');
+        const tableBody = document.getElementById('tableBody');
+
+        // Initial Render
+        renderData(guests);
+
+        // Save New Record
+        function saveNew() {
+            if (!nameInput.value.trim()) {
+                alert('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
+                nameInput.focus();
+                return;
+            }
+
+            const newGuest = {
+                id: Date.now(),
+                name: nameInput.value,
+                riel: parseInt(rielInput.value) || 0,
+                dollar: parseFloat(dollarInput.value) || 0,
+                note: noteInput.value
+            };
+
+            guests.push(newGuest);
+            saveData();
+            clearForm();
+            renderData(guests);
+        }
+
+        // Update Existing Record
+        function updateExisting() {
+            const id = idInput.value;
+            if (!id) {
+                alert('សូមជ្រើសរើសទិន្នន័យពីតារាងខាងក្រោម ដើម្បីធ្វើការកែប្រែ (Update)!');
+                return;
+            }
+
+            if (!nameInput.value.trim()) {
+                alert('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
+                return;
+            }
+
+            const index = guests.findIndex(g => g.id === parseInt(id));
+            if (index !== -1) {
+                guests[index] = {
+                    id: parseInt(id),
+                    name: nameInput.value,
+                    riel: parseInt(rielInput.value) || 0,
+                    dollar: parseFloat(dollarInput.value) || 0,
+                    note: noteInput.value
+                };
+                saveData();
+                clearForm();
+                renderData(guests);
+            }
+        }
+
+        // Render Table and Calculate Summary
+        function renderData(dataToRender) {
+            tableBody.innerHTML = '';
+            
+            let totalRiel = 0;
+            let totalDollar = 0;
+
+            if (dataToRender.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888;">មិនទាន់មានទិន្នន័យទេ</td></tr>`;
+            } else {
+                dataToRender.forEach((guest, index) => {
+                    const tr = document.createElement('tr');
+                    // Click row to edit
+                    tr.onclick = (e) => {
+                        if(e.target.tagName !== 'I' && e.target.tagName !== 'SPAN') {
+                            editGuest(guest.id);
+                        }
+                    };
+                    
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td style="font-weight:bold; color:#002060;">${guest.name}</td>
+                        <td style="color:#e74c3c; font-weight:bold;">${guest.riel > 0 ? guest.riel.toLocaleString('km-KH') + ' ៛' : '-'}</td>
+                        <td style="color:#2980b9; font-weight:bold;">${guest.dollar > 0 ? guest.dollar + ' $' : '-'}</td>
+                        <td>${guest.note}</td>
+                        <td>
+                            <span class="action-links" onclick="deleteGuest(${guest.id})"><i class="fa-solid fa-trash"></i> លុប</span>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            // Calculate Summary for ALL guests
+            guests.forEach(g => {
+                totalRiel += g.riel;
+                totalDollar += g.dollar;
+            });
+
+            // Update UI Summary
+            document.getElementById('totalGuests').innerText = guests.length;
+            document.getElementById('totalRiel').innerText = totalRiel.toLocaleString('km-KH');
+            document.getElementById('totalDollar').innerText = totalDollar;
+        }
+
+        // Edit Guest (Populate Form)
+        function editGuest(id) {
+            const guest = guests.find(g => g.id === id);
+            if (guest) {
+                idInput.value = guest.id;
+                nameInput.value = guest.name;
+                rielInput.value = guest.riel || '';
+                dollarInput.value = guest.dollar || '';
+                noteInput.value = guest.note;
+                
+                // Highlight form to show it's in edit mode
+                document.querySelector('.custom-form').style.borderColor = '#e67e22';
+                document.querySelector('.form-header').style.backgroundColor = '#e67e22';
+                document.querySelector('.form-header').innerText = 'កំពុងកែប្រែទិន្នន័យ...';
+            }
+        }
+
+        // Delete Guest
+        function deleteGuest(id) {
+            if (confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?')) {
+                guests = guests.filter(g => g.id !== id);
+                saveData();
+                clearForm();
+                renderData(guests);
+            }
+        }
+
+        // Search
+        function searchGuests() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = guests.filter(guest => 
+                guest.name.toLowerCase().includes(query)
+            );
+            renderData(filtered);
+        }
+
+        // Clear Form
+        function clearForm() {
+            idInput.value = '';
+            nameInput.value = '';
+            rielInput.value = '';
+            dollarInput.value = '';
+            noteInput.value = '';
+            
+            // Reset form styles
+            document.querySelector('.custom-form').style.borderColor = '#4285f4';
+            document.querySelector('.form-header').style.backgroundColor = '#4285f4';
+            document.querySelector('.form-header').innerText = 'ព័ត៌មានភ្ញៀវ';
+            
+            nameInput.focus();
+        }
+
+        // Save to LocalStorage
+        function saveData() {
+            localStorage.setItem('weddingDataV2', JSON.stringify(guests));
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            if (guests.length === 0) {
+                alert("មិនមានទិន្នន័យសម្រាប់ទាញចេញទេ!");
+                return;
+            }
+
+            const excelData = guests.map((g, index) => ({
+                "ល.រ": index + 1,
+                "គោត្តនាម និងនាម": g.name,
+                "ប្រាក់រៀល (៛)": g.riel,
+                "ប្រាក់ដុល្លារ ($)": g.dollar,
+                "ផ្សេងៗ": g.note
+            }));
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(excelData);
+
+            const wscols = [
+                {wch: 5},  
+                {wch: 25}, 
+                {wch: 15}, 
+                {wch: 15}, 
+                {wch: 25}  
+            ];
+            ws['!cols'] = wscols;
+
+            XLSX.utils.book_append_sheet(wb, ws, "បញ្ជីភ្ញៀវ");
+            XLSX.writeFile(wb, "Wedding_Data_Export.xlsx");
+        }
+    </script>
+</body>
+</html>
